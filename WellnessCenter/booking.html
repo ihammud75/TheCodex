@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Your Session | Serene Wellness Center</title>
+  </head>
+  <body>
+    <header>
+      <h1>Serene Wellness Center</h1>
+      <nav>
+        <ul>
+          <li><a href="booking.html">Book a Session</a></li>
+          <li><a href="schedule.html">Class Schedule</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <h2>Book Your Session</h2>
+      <form action="/booking" method="post" novalidate>
+        <fieldset>
+          <legend>Personal Information</legend>
+
+          <p>
+            <label for="full-name">Full Name</label>
+            <input
+              type="text"
+              name="full-name"
+              id="full-name"
+              placeholder="Enter in your name"
+              required
+            />
+          </p>
+
+          <p>
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              placeholder="Enter in your email"
+              required
+            />
+          </p>
+
+          <p>
+            <label for="phone">Phone Number</label>
+            <input
+              type="tel"
+              name="phone"
+              id="phone"
+              placeholder="+1 23 456 7890"
+              pattern="[\+0-9\s]{7,15}"
+            />
+          </p>
+
+          <p>
+            <label for="instagram">Your Instagram</label>
+            <input type="url" name="instagram" id="instagram" />
+          </p>
+
+          <p>
+            <label for="preferred-date">Preferred Date</label>
+            <input type="date" name="preferred-date" id="preferred-date" />
+          </p>
+
+          <p>
+            <label for="service-search">Search a Service</label>
+            <input type="search" name="service-search" id="service-search" />
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Session Preferences</legend>
+
+          <fieldset>
+            <legend>Session Type</legend>
+
+            <p>
+              <label for="in-person">In-Person</label>
+              <input
+                type="radio"
+                name="session-type"
+                id="in-person"
+                value="in-person"
+              />
+            </p>
+            <p>
+              <label for="online">Online</label>
+              <input
+                type="radio"
+                name="session-type"
+                id="online"
+                value="online"
+              />
+            </p>
+            <p>
+              <label for="home-visit">Home Visit</label>
+              <input
+                type="radio"
+                name="session-type"
+                id="home-visit"
+                value="home-visit"
+              />
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Preferred Time</legend>
+
+            <p>
+              <label for="morning">Morning</label>
+              <input
+                type="radio"
+                name="preferred-time"
+                id="morning"
+                value="morning"
+              />
+            </p>
+            <p>
+              <label for="afternoon">Afternoon</label>
+              <input
+                type="radio"
+                name="preferred-time"
+                id="afternoon"
+                value="afternoon"
+              />
+            </p>
+            <p>
+              <label for="evening">Evening</label>
+              <input
+                type="radio"
+                name="preferred-time"
+                id="evening"
+                value="evening"
+              />
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Add-ons</legend>
+
+            <p>
+              <label for="aromatherapy">Aromatherapy</label>
+              <input
+                type="checkbox"
+                name="addons"
+                id="aromatherapy"
+                value="aromatherapy"
+              />
+            </p>
+            <p>
+              <label for="hot-stones">Hot Stones</label>
+              <input
+                type="checkbox"
+                name="addons"
+                id="hot-stones"
+                value="hot-stones"
+              />
+            </p>
+            <p>
+              <label for="guided-meditation">Guided Meditation</label>
+              <input
+                type="checkbox"
+                name="addons"
+                id="guided-meditation"
+                value="guided-meditation"
+              />
+            </p>
+          </fieldset>
+        </fieldset>
+
+        <fieldset>
+          <legend>Session Settup</legend>
+
+          <p>
+            <label for="intensity">Session Intensity</label>
+            <input
+              type="range"
+              name="intensity"
+              id="intensity"
+              min="1"
+              max="10"
+              step="1"
+            />
+          </p>
+
+          <p>
+            <label for="room-color">Preferred Room Color</label>
+            <input type="color" name="room-color" id="room-color" />
+          </p>
+
+          <p>
+            <label for="health-doc">Uplaod Health Document</label>
+            <input
+              type="file"
+              name="health-doc"
+              id="health-doc"
+              accept=".pdf"
+              multiple
+            />
+          </p>
+
+          <input
+            type="hidden"
+            name="referral-source"
+            id="referral-source"
+            value="organic-search"
+          />
+        </fieldset>
+
+        <p>
+          <label for="therapist">Preferred Therapist</label>
+          <input
+            type="text"
+            name="therapist"
+            id="therapist"
+            list="therapist-list"
+          />
+          <datalist id="therapist-list">
+            <option value="Sara Ahmed"></option>
+            <option value="James Roe"></option>
+            <option value="Lena Park"></option>
+            <option value="Michael Tan"></option>
+            <option value="Spider Man"></option>
+          </datalist>
+        </p>
+
+        <p>
+          <label for="duration">Session Duration</label>
+          <select name="duration" id="duration">
+            <optgroup label="Standard">
+              <option value="30-minutes">30 Minutes</option>
+              <option value="60-minutes">60 Minutes</option>
+            </optgroup>
+            <optgroup label="Extended">
+              <option value="90-minutes">90 Minutes</option>
+              <option value="2-hours">2 Hours</option>
+            </optgroup>
+          </select>
+        </p>
+        <p>
+          <label for="notes">Additional Notes</label>
+          <textarea
+            name="notes"
+            id="notes"
+            rows="4"
+            placeholder="Any health conditions or requests..."
+          ></textarea>
+        </p>
+
+        <p>
+          <label for="price-output">Estimated Price</label>
+          <output for="intensity duration" id="price-output"></output>
+        </p>
+
+        <p>
+          <label for="profile-meter">Profile Completion</label>
+          <meter value="0.7" min="0" max="1" id="profile-meter"></meter>
+        </p>
+
+        <p>
+          <label for="booking-progress">Booking Progress</label>
+          <progress value="2" max="4" id="booking-progress"></progress>
+        </p>
+        <button type="submit">Submit Booking</button>
+        <button type="reset">Clear Form</button>
+        <button type="button">Save Draft</button>
+      </form>
+    </main>
+  </body>
+</html>
