@@ -1,8 +1,8 @@
 {
-  "name": "جرد الصندوق",
-  "short_name": "الصندوق",
-  "lang": "ar",
-  "dir": "rtl",
+  "name": "Cash Count",
+  "short_name": "Cash Count",
+  "lang": "en",
+  "dir": "ltr",
   "id": "./",
   "start_url": "./",
   "scope": "./",
