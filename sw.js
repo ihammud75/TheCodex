@@ -1,7 +1,7 @@
 // بيحفظ نسخة من الصفحة على الجوال، فبتفتح بلا نت.
 // كل ما تغيّر شي بالصفحة، زيد الرقم.
-const V = 'sandoq-2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/192.png', 'icons/512.png', 'icons/mask.png',
+const V = 'sandoq-3';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/app-192.png', 'icons/app-512.png', 'icons/app-mask.png',
   'fonts/cairo-arabic.woff2', 'fonts/cairo-latin.woff2'];
 
 self.addEventListener('install', e => {

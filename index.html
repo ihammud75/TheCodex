@@ -7,8 +7,8 @@
 <meta name="description" content="جرد الصندوق النقدي بعملتين، مطابقة مع رصيد برنامج المحاسبة، وسجل للمعلّقات.">
 <meta name="theme-color" content="#373a4d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/192.png">
-<link rel="apple-touch-icon" href="icons/192.png">
+<link rel="icon" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="icons/app-192.png">
 <style>
 @font-face{font-family:Cairo;font-weight:200 1000;font-display:swap;src:url(fonts/cairo-latin.woff2) format("woff2")}
 @font-face{font-family:Cairo;font-weight:200 1000;font-display:swap;src:url(fonts/cairo-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
@@ -205,19 +205,18 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--c)}
 .paper header{color:#fff;padding:16px}
 .paper header h2{font-size:25px;line-height:1.3;font-weight:800}
 .paper header p{font-weight:600}
-.cur{margin:12px;border:1.500px solid var(--c);border-radius:16px;overflow:hidden}
-.cur h3{padding:8px 14px 0;font-size:17px;font-weight:800;color:var(--c)}
-.cur dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:2px 14px 12px}
-.cur dt{font-size:14px;font-weight:600;color:var(--soft)}
-.cur dd{margin:0;font-size:27px;line-height:1.3;font-weight:800;white-space:nowrap;text-align:right}
-.cur .verdict{margin:0;border-radius:0;min-height:50px;font-size:20px}
-.owe{margin:0 12px 14px;padding:10px 14px;border-radius:16px;background:var(--held2)}
-.owe h3{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;color:var(--held)}
-.owe h3 small{margin-inline-start:auto;font-size:13px;font-weight:600;color:#7a6845}
-.owe li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #f0dcb4;font-size:15px}
-.owe li b{white-space:nowrap}
-.owe li span{overflow-wrap:anywhere}
-.owe li small{display:block;font-size:13px;color:#7a6845}
+.sec{padding:14px 18px 14px}
+.sec+.sec{border-top:2px solid var(--line)}
+.sec h3{display:flex;align-items:center;gap:10px;margin-bottom:4px;font-size:21px;line-height:1.4;font-weight:800;color:var(--c)}
+.sec h3 .pill{font-size:13px;line-height:24px;padding:0 10px}
+.sec p{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px}
+.sec p span{font-size:16px;font-weight:600;color:var(--soft)}
+.sec p b{font-size:25px;line-height:1.3;font-weight:800;white-space:nowrap}
+.sec p.held{min-height:36px}.sec p.held b{font-size:20px;color:var(--held)}
+.sec p.bad,.sec p.over{margin:6px -10px 0;padding:0 10px;border-radius:12px;background:var(--bad2)}
+.sec p.over{background:var(--over2)}
+.sec p.bad *{color:var(--bad)}.sec p.over *{color:var(--over)}
+.sec p.bad b,.sec p.over b{font-size:22px}
 .tools{display:grid;gap:8px;margin-top:12px}
 .tools .main{min-height:54px;font-size:17px}
 .tools .two{gap:8px}
@@ -454,22 +453,19 @@ $('h-back').addEventListener('click', () => { if (!gone) return; P.items[gone.id
 
 // ---------- ورقة المطابقة ----------
 const used = () => { const u = CUR.filter(c => cash(c) > 0 || latin(S.p[c]) || open(c).length); return u.length ? u : CUR; };
-const result = c => { const [k, long] = verdict(c); return k === 'bad' || k === 'over' ? 'غير مطابق، ' + long : long; };
-const oweText = i => way(i) + ' ' + fmt(left(i)) + ' ' + NAME[i.c];
-const text = () => {
-  const out = [TITLE, longDate(S.date)];
-  for (const c of used()) {
-    out.push('', NAME[c] + ': ' + result(c), 'رصيدي: ' + fmt(mine(c)), 'رصيد ' + BOOK + ': ' + (book(c) === null ? 'ما انكتب' : fmt(book(c))));
-  }
-  if (open().length) out.push('', 'المعلّقات (محسوبة برصيدي):', ...open().map(([, i]) => oweText(i) + (i.t ? '، ' + i.t : '') + '، ' + slash(i.day)));
-  return out.join('\n');
+const heldSum = (c, d) => cents(open(c).filter(e => e[1].d === d).reduce((t, e) => t + left(e[1]), 0));
+const word = c => ({ ok: 'مطابق', bad: 'غير مطابق', over: 'غير مطابق' })[book(c) === null ? '' : verdict(c)[0]] || '';
+const lines = c => {                                     // سطور كل عملة بالورقة: [النوع، الاسم، القيمة]
+  const [k, , short] = verdict(c), out = heldSum(c, 'out'), into = heldSum(c, 'in'), list = [['', 'رصيدي', fmt(mine(c))], ['', 'رصيد ' + BOOK, book(c) === null ? '؟' : fmt(book(c))]];
+  if (out > 0) list.push(['held', 'معلّق طلع', fmt(out)]);
+  if (into > 0) list.push(['held', 'معلّق دخل', fmt(into)]);
+  if (word(c) === 'غير مطابق') list.push([k, 'الفرق', short]);
+  return list;
 };
+const text = () => [TITLE, longDate(S.date), ...used().flatMap(c => ['', NAME[c] + (word(c) ? ' (' + word(c) + ')' : ''), ...lines(c).map(l => l[1] + ': ' + l[2])])].join('\n');
 const paper = () => {
   $('s-title').textContent = TITLE; $('s-date').textContent = longDate(S.date);
-  $('s-body').innerHTML = used().map(c => {
-    const [k] = verdict(c), b = book(c), size = Math.min(27, 27 * 9 / Math.max(9, fmt(mine(c)).length, b === null ? 0 : fmt(b).length));
-    return `<div class="cur" style="--c:var(--${c})"><h3>${NAME[c]}</h3><dl><div><dt>رصيدي</dt><dd dir="ltr" style="font-size:${size}px">${fmt(mine(c))}</dd></div><div><dt>رصيد ${BOOK}</dt><dd dir="ltr" style="font-size:${size}px">${b === null ? '؟' : fmt(b)}</dd></div></dl><p class="verdict ${k}">${k ? icon(k === 'ok' ? 'check' : 'warn') : ''}${esc(result(c))}</p></div>`;
-  }).join('') + (open().length ? `<div class="owe"><h3>${icon('clock')}المعلّقات<small>محسوبة برصيدي</small></h3><ul>${open().map(([, i]) => `<li><span>${esc(i.t || 'بلا ملاحظة')}<small>${slash(i.day)}</small></span><b>${oweText(i)}</b></li>`).join('')}</ul></div>` : '');
+  $('s-body').innerHTML = used().map(c => `<section class="sec" style="--c:var(--${c})"><h3>${NAME[c]}${word(c) ? `<span class="pill ${verdict(c)[0]}">${word(c)}</span>` : ''}</h3>${lines(c).map(([k, name, value]) => `<p class="${k}"><span>${name}</span><b${k === 'bad' || k === 'over' ? '' : ' dir="ltr"'}>${value}</b></p>`).join('')}</section>`).join('');
   $('say').textContent = ''; $('plain').hidden = true;
   picture();
 };
@@ -479,46 +475,42 @@ let shot = null;
 async function picture() {
   shot = null;
   try { await Promise.all([600, 800].map(w => document.fonts.load(w + ' 40px Cairo', 'رصيد 100'))); } catch {}
-  const W = 1080, M = 40, I = 44, U = used(), O = open(), css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue('--' + n).trim();
-  const tall = () => 350, top = 270;
-  const H = top + U.reduce((t, c) => t + tall() + 34, 34) + (O.length ? 120 + O.length * 118 + 34 : 0);
+  const W = 1080, M = 64, top = 270, U = used(), css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue('--' + n).trim();
+  const size = { '': 100, held: 82, bad: 118, over: 118 }, tall = c => 140 + lines(c).reduce((t, l) => t + size[l[0]], 0) + 34;
+  const H = top + U.reduce((t, c) => t + tall(c), 0) + 10;
   const k = document.createElement('canvas'), x = k.getContext('2d');
   k.width = W; k.height = H;
   const box = (l, t, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.roundRect(l, t, w, h, r); x.fill(); };
   const put = (s, px, py, size, weight, color, side = 'right', dir = 'rtl', room = 0) => {
     x.font = weight + ' ' + size + 'px Cairo, system-ui, sans-serif';
-    if (room) { const w = x.measureText(s).width; if (w > room) x.font = weight + ' ' + Math.floor(size * room / w) + 'px Cairo, system-ui, sans-serif'; }
+    const w = x.measureText(s).width;
+    if (room && w > room) x.font = weight + ' ' + Math.floor(size * room / w) + 'px Cairo, system-ui, sans-serif';
     x.fillStyle = color; x.textAlign = side; x.direction = dir; x.fillText(s, px, py);
+    return x.measureText(s).width;
   };
-  const cut = (s, size, weight, room) => { x.font = weight + ' ' + size + 'px Cairo, system-ui, sans-serif'; if (x.measureText(s).width <= room) return s; while (s.length > 1 && x.measureText(s + '…').width > room) s = s.slice(0, -1); return s + '…'; };
   box(0, 0, W, H, 0, '#fff'); box(0, 0, W, top, 0, col('navy'));
   x.fillStyle = col('slate'); x.fill(new Path2D('M0 0H634C567 92 445 81 316 103S103 178 0 248z'));
   x.strokeStyle = '#ffffff8c'; x.lineWidth = 7; x.stroke(new Path2D('M0 262C108 187 200 127 329 105S591 90 659 -20'));
-  put(TITLE, W - M - 10, 130, 84, 800, '#fff'); put(longDate(S.date), W - M - 10, 208, 50, 600, '#fff');
-  let y = top + 34;
-  for (const c of U) {
-    const h = tall(), [state] = verdict(c), b = book(c), R = W - M, half = (W - 2 * M) / 2;
-    x.save(); x.beginPath(); x.roundRect(M, y, W - 2 * M, h, 40); x.clip();
-    box(M, y, W - 2 * M, h, 0, '#fff');
-    box(M, y + h - 112, W - 2 * M, 112, 0, state ? col(state) : '#eef4f7'); x.restore();
-    x.strokeStyle = col(c); x.lineWidth = 5; x.beginPath(); x.roundRect(M, y, W - 2 * M, h, 40); x.stroke();
-    put(NAME[c], R - I, y + 70, 52, 800, col(c));
-    put('رصيدي', R - I, y + 126, 38, 600, col('soft')); put('رصيد ' + BOOK, R - half - 10, y + 126, 38, 600, col('soft'));
-    put(fmt(mine(c)), R - I, y + 212, 80, 800, col('ink'), 'right', 'ltr', half - I - 30); put(b === null ? '؟' : fmt(b), R - half - 10, y + 212, 80, 800, col('ink'), 'right', 'ltr', half - I);
-    put(result(c), W / 2, y + h - 38, 54, 800, state ? '#fff' : '#4d6573', 'center', 'rtl', W - 2 * M - 80);
-    y += h + 34;
-  }
-  if (O.length) {
-    box(M, y, W - 2 * M, 100 + O.length * 118, 40, col('held2'));
-    put('المعلّقات', W - M - I, y + 72, 48, 800, col('held')); put('محسوبة برصيدي', M + I, y + 70, 34, 600, '#7a6845', 'left');
-    O.forEach(([, i], n) => {
-      const t = y + 100 + n * 118, amount = oweText(i);
-      x.fillStyle = '#f0dcb4'; x.fillRect(M + I, t, W - 2 * M - 2 * I, 3);
-      put(amount, M + I, t + 72, 44, 800, col('ink'), 'left'); const w = x.measureText(amount).width;
-      put(cut(i.t || 'بلا ملاحظة', 42, 600, W - 2 * M - 2 * I - w - 40), W - M - I, t + 56, 42, 600, col('ink'));
-      put(slash(i.day), W - M - I, t + 100, 32, 600, '#7a6845');
-    });
-  }
+  put(TITLE, W - M, 130, 84, 800, '#fff'); put(longDate(S.date), W - M, 208, 50, 600, '#fff');
+  let y = top;
+  U.forEach((c, n) => {
+    if (n) box(0, y - 2, W, 5, 0, col('line'));
+    const state = verdict(c)[0], w = put(NAME[c], W - M, y + 100, 66, 800, col(c));
+    if (word(c)) {
+      x.font = '800 40px Cairo, system-ui, sans-serif';
+      const q = x.measureText(word(c)).width + 56, l = W - M - w - 30 - q;
+      box(l, y + 44, q, 70, 35, col(state + '2')); put(word(c), l + q / 2, y + 94, 40, 800, col(state), 'center');
+    }
+    y += 140;
+    for (const [kind, name, value] of lines(c)) {
+      const h = size[kind], bad = kind === 'bad' || kind === 'over', mid = y + (bad ? 68 : h / 2);
+      if (bad) box(M - 28, y + 14, W - 2 * M + 56, h - 18, 32, col(kind + '2'));
+      const nw = put(name, W - M, mid + 16, 46, 600, bad ? col(kind) : col('soft'));
+      put(value, M, mid + 22, bad ? 62 : kind ? 56 : 72, 800, bad ? col(kind) : kind ? col('held') : col('ink'), 'left', bad ? 'rtl' : 'ltr', W - 2 * M - nw - 40);
+      y += h;
+    }
+    y += 34;
+  });
   k.toBlob(b => { shot = b; }, 'image/png');
 }
 const page = s => { $('sheet').classList.remove('clean'); $('main').hidden = s; $('sheet').hidden = !s; scrollTo(0, 0); };
