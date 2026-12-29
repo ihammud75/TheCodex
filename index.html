@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd84a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+<title>جرد الصندوق</title>
+<meta name="description" content="جرد الصندوق النقدي بعملتين، مع معلّقات وتقرير جاهز للإرسال.">
+<style>
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(fonts/la-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url(fonts/la-700.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(fonts/ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url(fonts/ar-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0c0f);--ink:light-dark(#101418,#f2f4f7);--soft:light-dark(#59616b,#a9aeb8);--line:light-dark(#dde1e6,#2a2e35);--box:light-dark(#f1f3f5,#1a1d23);--sun:#ffd84a;--dark:#101418;--bad:light-dark(#b3261e,#ff9d94);--good:light-dark(#17663a,#86dba7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:640px;margin:0 auto}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--box);padding:0 16px;cursor:pointer}
+:focus-visible{outline:3px solid light-dark(#1757ac,#8ab8ff);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="count">
+<style>
+.top{background:var(--sun);color:var(--dark);padding:14px 16px 4px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:20px;line-height:1.2}
+.date{position:relative;display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #10141840;border-radius:10px;font-size:15px;white-space:nowrap}
+.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.date:focus-within{outline:3px solid #1757ac;outline-offset:2px}
+.sums{position:sticky;top:0;z-index:2;background:var(--sun);color:var(--dark);padding:6px 16px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sums span{display:block;font-size:14px;line-height:1.3}
+.sums b{display:block;font-size:28px;line-height:1.15;white-space:nowrap;text-align:right}
+.sums small{display:block;font-size:13px;line-height:1.35}
+.sums small:empty{display:none}
+.note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:16px 16px 0;padding:10px 12px;border-radius:10px;background:var(--box)}
+</style>
+<header class="top">
+  <h1>جرد الصندوق</h1>
+  <label class="date"><span id="dateText"></span><input type="date" id="date" aria-label="تاريخ الجرد"></label>
+</header>
+<div class="sums">
+  <div><span>دولار</span><b id="usd-sum" dir="ltr">0</b><small id="usd-part"></small></div>
+  <div><span>سوري</span><b id="syp-sum" dir="ltr">0</b><small id="syp-part"></small></div>
+</div>
+<div class="note" id="put" hidden><span>حطه على شاشة جوالك</span><button class="main" id="putBtn" type="button">ثبّته</button></div>
+<div class="note" id="old" hidden><span id="oldText"></span><button id="oldBtn" type="button"></button></div>
+
+<style>
+section{padding:20px 16px 0}
+section h2{font-size:20px;line-height:1.3;margin-bottom:4px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#p-form{display:grid;gap:10px;margin:8px 0 4px;padding:12px;border-radius:10px;background:var(--box)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;margin:0;padding:0}
+.two label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center}
+.two input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.two label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.two label:has(:focus-visible){outline:3px solid light-dark(#1757ac,#8ab8ff);outline-offset:2px}
+.field{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px}
+.field input{height:44px;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#p-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}
+#p-list b{display:block;line-height:1.35}
+#p-list span,#p-note{color:var(--soft);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#p-list button{flex:none}
+#p-undo{margin:8px 0 0}
+#p-note{margin-top:6px}
+.row{display:grid;grid-template-columns:52px 44px minmax(56px,84px) 44px minmax(0,1fr);align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--line)}
+.row b{font-size:18px;text-align:right}
+.row button{padding:0;font-size:22px;line-height:1}
+.row input,.prog input{height:44px;width:100%;text-align:center;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.row span{text-align:left;color:var(--soft);white-space:nowrap}
+.row.on span{color:var(--ink)}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) 148px;align-items:center;gap:8px 12px;padding:12px 0}
+.prog output{grid-column:1/-1;font-weight:700}
+.prog output:empty{display:none}
+.bad{color:var(--bad)}.good{color:var(--good)}
+summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:4px}
+summary::-webkit-details-marker{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.end{display:grid;gap:8px;padding:20px 16px 40px}
+.main{min-height:52px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;font-size:17px}
+</style>
+<section aria-label="معلّقات">
+  <div class="phead"><h2>معلّقات</h2><button id="p-add" type="button">ضيف معلّق</button></div>
+  <form id="p-form" hidden>
+    <fieldset class="two" aria-label="طلع أو دخل"><label><input type="radio" name="p-d" value="out" checked>طلع</label><label><input type="radio" name="p-d" value="in">دخل</label></fieldset>
+    <fieldset class="two" aria-label="العملة"><label><input type="radio" name="p-c" value="usd" checked>دولار</label><label><input type="radio" name="p-c" value="syp">سوري</label></fieldset>
+    <label class="field">المبلغ<input id="p-a" inputmode="decimal" autocomplete="off" dir="ltr" aria-describedby="p-err"></label>
+    <label class="field">ملاحظة<input id="p-t" maxlength="60" autocomplete="off" placeholder="لمين أو ليش"></label>
+    <p id="p-err" class="bad" aria-live="polite"></p>
+    <div class="two"><button class="main" type="submit">احفظ</button><button id="p-no" type="button">إلغاء</button></div>
+  </form>
+  <div class="note" id="p-undo" hidden><span id="p-gone"></span><button id="p-back" type="button">رجّعه</button></div>
+  <ul id="p-list"></ul>
+  <p id="p-note"></p>
+</section>
+<section id="usd" aria-label="دولار">
+  <h2>دولار</h2>
+  <div id="usd-rows"></div>
+  <div class="prog"><label for="usd-prog">الرصيد بوكيد</label><input id="usd-prog" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="اختياري"><output id="usd-diff" for="usd-prog"></output></div>
+  <details><summary>غيّر الفئات</summary><div class="chips" id="usd-chips"></div><p id="usd-msg" class="bad" aria-live="polite"></p></details>
+</section>
+<section id="syp" aria-label="سوري">
+  <h2>سوري</h2>
+  <div id="syp-rows"></div>
+  <div class="prog"><label for="syp-prog">الرصيد بوكيد</label><input id="syp-prog" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="اختياري"><output id="syp-diff" for="syp-prog"></output></div>
+  <details><summary>غيّر الفئات</summary><div class="chips" id="syp-chips"></div><p id="syp-msg" class="bad" aria-live="polite"></p></details>
+</section>
+<div class="end">
+  <button class="main" id="open" type="button">خلصت، طلّع التقرير</button>
+  <button id="fresh" type="button">جرد جديد</button>
+</div>
+</main>
+
+<main id="report" hidden>
+<style>
+#report{padding:12px 12px 32px}
+.slip{background:#fff;color:#101418;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.slip header{background:var(--sun);padding:14px 12px}
+.slip h2{font-size:24px;line-height:1.2}
+.slip header p{font-size:17px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 12px 18px}
+.cols div:first-child{padding-left:9px}.cols div:last-child{padding-right:9px;border-right:1px solid #dde1e6}
+.cols h3{font-size:16px;line-height:1.3}
+.big{display:block;font-size:30px;line-height:1.2;white-space:nowrap;text-align:right}
+.cols ul{margin-top:8px;border-top:1px solid #dde1e6}
+.cols li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;padding:3px 0;font-size:14px}
+.cols li span:last-child{color:#101418;margin-left:auto}.cols li span:first-child{color:#59616b}
+.cols p{margin-top:8px;font-size:15px;font-weight:700}
+.held{margin:0 12px 16px;padding-top:10px;border-top:1px solid #dde1e6;font-size:15px}
+.held b{display:block}
+.held li{overflow-wrap:anywhere}
+.cols .bad{color:#b3261e}.cols .good{color:#17663a}
+.tools{display:grid;gap:8px;margin-top:12px}
+.pair{display:flex;gap:8px}.pair button{flex:1}
+.clean .tools,.clean .opts,.clean #say,.clean #plain{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px}
+#say{min-height:24px;margin-top:4px;font-weight:700}
+#plain{width:100%;height:160px;margin-top:8px;padding:8px;font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:10px}
+</style>
+<article class="slip" aria-label="التقرير">
+  <header><h2 id="r-title"></h2><p id="r-date"></p></header>
+  <div class="cols">
+    <div><h3 id="usd-name"></h3><b class="big" id="usd-big" dir="ltr"></b><ul id="usd-list"></ul><p id="usd-gap"></p></div>
+    <div><h3 id="syp-name"></h3><b class="big" id="syp-big" dir="ltr"></b><ul id="syp-list"></ul><p id="syp-gap"></p></div>
+  </div>
+  <div class="held" id="held" hidden><b>معلّقات</b><ul id="heldList"></ul></div>
+</article>
+<div class="tools">
+  <button class="main" id="send" type="button">ابعت التقرير صورة</button>
+  <div class="pair"><button id="copy" type="button">انسخه كتابة</button><button id="clean" type="button">سكرين</button></div>
+  <button id="back" type="button">رجوع للجرد</button>
+</div>
+<div class="opts">
+  <label><input type="checkbox" id="optDetail"> بيّن عدد الأوراق</label>
+  <label><input type="checkbox" id="optGap"> بيّن الفرق عن وكيد</label>
+  <label id="optPendBox"><input type="checkbox" id="optPend"> بيّن المعلّقات بالاسم</label>
+</div>
+<p id="say" aria-live="polite"></p>
+<textarea id="plain" dir="rtl" readonly hidden aria-label="نص التقرير"></textarea>
+</main>
+
+<script>
+{
+// ===== هون بتغيّر إنت =====
+const TITLE = 'رصيد الصندوق';                       // العنوان اللي بيطلع بالتقرير
+const NAME  = { usd: 'دولار', syp: 'سوري' };        // اسم كل عملة
+const ALL   = { usd: [100, 50, 20, 10, 5, 2, 1],    // كل الفئات الموجودة
+                syp: [1000, 500, 200, 100, 50, 25, 10, 5, 1] };
+const START = { usd: [100, 50, 20, 10, 5, 1],       // الفئات اللي بتظهر أول مرة
+                syp: [500, 200, 100, 50, 25, 10] };
+// ===== وهون بيخلص اللي بتغيّره =====
+
+const KEY = 'sandoq.v1', PKEY = 'sandoq.pend.v1', CUR = ['usd', 'syp'], $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+
+// ---------- أرقام وتاريخ ----------
+const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g, '.').replace(/[٬,،\s]/g, '');
+const count = s => { const n = parseInt(latin(s), 10); return n > 0 ? Math.min(n, 999999) : 0; };
+const money = s => { const t = latin(s); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
+const fmt = n => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const two = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); };
+const slash = d => d.replaceAll('-', '/');
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const longDate = d => { const [y, m, a] = d.split('-').map(Number); return DAYS[new Date(y, m - 1, a).getDay()] + ' ' + slash(d); };
+
+// ---------- الحفظ على الجهاز ----------
+const blank = old => ({ v: 1, date: today(), n: { usd: {}, syp: {} }, p: { usd: '', syp: '' },
+  show: old?.show ?? { usd: [...START.usd], syp: [...START.syp] }, opt: old?.opt ?? { detail: true, gap: false } });
+const good = d => d && d.v === 1 && /^\d{4}-\d\d-\d\d$/.test(d.date) && d.n?.usd && d.n?.syp && d.p && d.show?.usd && d.show?.syp && d.opt;
+let S = blank(), before = null;
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (good(d)) S = d; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+// ---------- المعلّقات: بتضل لحتى تشيلها إنت، وجرد جديد ما بيمسحها ----------
+let P = { items: {} };
+const okItem = i => i && CUR.includes(i.c) && (i.d === 'in' || i.d === 'out') && i.a > 0 && typeof i.t === 'string' && /^\d{4}-\d\d-\d\d$/.test(i.day);
+try { const d = JSON.parse(localStorage.getItem(PKEY)); if (d?.items) P = { items: Object.fromEntries(Object.entries(d.items).filter(e => okItem(e[1]))) }; } catch {}
+const keepP = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch {} };
+const held = c => Object.entries(P.items).filter(e => !c || e[1].c === c).sort((a, b) => a[1].day.localeCompare(b[1].day) || a[0].localeCompare(b[0]));
+const heldWord = i => (i.d === 'out' ? 'طلع ' : 'دخل ') + fmt(i.a) + ' ' + NAME[i.c];
+
+// ---------- الحساب ----------
+const cents = n => Math.round(n * 100) / 100;
+const notes = c => ALL[c].filter(v => S.show[c].includes(v) || S.n[c][v] > 0);
+const cash = c => ALL[c].reduce((t, v) => t + v * (S.n[c][v] || 0), 0);                             // الكاش اللي بإيدك
+const extra = c => cents(held(c).reduce((t, e) => t + (e[1].d === 'out' ? e[1].a : -e[1].a), 0));   // اللي طلع بينزاد، واللي دخل بينقص
+const sum = c => cents(cash(c) + extra(c));                                                         // الجرد: الكاش مع المعلّقات
+const gap = c => { const p = money(S.p[c]); return p === null ? null : cents(sum(c) - p); };
+const gapWord = g => g === 0 ? 'مطابق لوكيد' : (g < 0 ? 'ناقص ' : 'زايد ') + fmt(Math.abs(g));
+const signed = n => '\u200E' + (n < 0 ? '\u2212' : '+') + fmt(Math.abs(n));
+const fit = (el, text, max) => { el.textContent = text; el.style.fontSize = Math.min(max, max * 9.5 / Math.max(9.5, text.length)) + 'px'; };
+
+// ---------- شاشة الجرد ----------
+const totals = () => {
+  for (const c of CUR) {
+    fit($(c + '-sum'), fmt(sum(c)), 28);
+    $(c + '-part').textContent = held(c).length ? 'كاش ' + fmt(cash(c)) + '، معلّق ' + signed(extra(c)) : '';
+    for (const v of notes(c)) {
+      const n = S.n[c][v] || 0, t = $(c + '-t' + v);
+      if (t) { t.textContent = fmt(n * v); t.parentElement.classList.toggle('on', n > 0); }
+    }
+    const g = gap(c), o = $(c + '-diff'), wrong = g === null && latin(S.p[c]) !== '';
+    o.textContent = wrong ? 'اكتب رقم بس' : g === null ? '' : gapWord(g);
+    o.className = wrong || g ? 'bad' : 'good';
+  }
+  const stale = S.date < today() && CUR.some(c => cash(c) > 0);
+  if (before) { $('oldText').textContent = 'بلّشت جرد جديد.'; $('oldBtn').textContent = 'رجّع القديم'; }
+  else if (stale) { $('oldText').textContent = 'هاد جرد ' + longDate(S.date) + '.'; $('oldBtn').textContent = 'ابدأ جرد اليوم'; }
+  $('old').hidden = !before && !stale;
+};
+const rows = () => {
+  for (const c of CUR) {
+    $(c + '-rows').innerHTML = notes(c).map(v => `<div class="row"><b dir="ltr">${v}</b><button type="button" data-c="${c}" data-v="${v}" data-d="1" aria-label="زيد ورقة ${v} ${NAME[c]}">+</button><input id="${c}-${v}" data-c="${c}" data-v="${v}" inputmode="numeric" enterkeyhint="next" autocomplete="off" dir="ltr" placeholder="0" aria-label="عدد أوراق ${v} ${NAME[c]}" value="${S.n[c][v] || ''}"><button type="button" data-c="${c}" data-v="${v}" data-d="-1" aria-label="نقّص ورقة ${v} ${NAME[c]}">−</button><span id="${c}-t${v}" dir="ltr"></span></div>`).join('');
+    $(c + '-chips').innerHTML = ALL[c].map(v => `<label><input type="checkbox" id="${c}-c${v}" data-chip="${c}" data-v="${v}"${notes(c).includes(v) ? ' checked' : ''}> <span dir="ltr">${v}</span></label>`).join('');
+    $(c + '-prog').value = S.p[c];
+  }
+  $('date').value = S.date;
+  $('dateText').textContent = longDate(S.date);
+  totals();
+};
+const changed = () => { before = null; keep(); totals(); };
+
+$('count').addEventListener('input', e => {
+  const t = e.target, { c, v } = t.dataset;
+  if (c) { S.n[c][v] = count(t.value); changed(); }
+  else if (t.id.endsWith('-prog')) { S.p[t.id.slice(0, 3)] = t.value; changed(); }
+});
+$('count').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]');
+  if (!b) return;
+  const { c, v } = b.dataset;
+  S.n[c][v] = Math.max(0, Math.min(999999, (S.n[c][v] || 0) + Number(b.dataset.d)));
+  $(c + '-' + v).value = S.n[c][v] || '';
+  changed();
+});
+$('count').addEventListener('focusin', e => { if (e.target.dataset.c && e.target.matches('input')) e.target.select(); });
+$('count').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('.row input,.prog input')) return;
+  e.preventDefault();
+  const all = [...$('count').querySelectorAll('.row input,.prog input')], next = all[all.indexOf(e.target) + 1];
+  next ? next.focus() : e.target.blur();
+});
+$('count').addEventListener('change', e => {
+  const { chip: c, v } = e.target.dataset;
+  if (e.target.id === 'date') { if (e.target.value) S.date = e.target.value; changed(); rows(); return; }
+  if (!c) return;
+  const n = Number(v);
+  $(c + '-msg').textContent = '';
+  if (!e.target.checked && S.n[c][n] > 0) { e.target.checked = true; $(c + '-msg').textContent = 'فيها أوراق معدودة. صفّرها أول.'; return; }
+  S.show[c] = e.target.checked ? [...S.show[c], n] : S.show[c].filter(x => x !== n);
+  changed(); rows(); $(c + '-c' + n).focus();
+});
+$('date').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
+const fresh = () => { before = S; S = blank(S); keep(); rows(); scrollTo(0, 0); };
+$('fresh').addEventListener('click', fresh);
+$('oldBtn').addEventListener('click', () => { if (before) { S = before; before = null; keep(); rows(); } else fresh(); });
+
+// ---------- شاشة المعلّقات ----------
+let gone = null;
+const pending = () => {
+  const all = held();
+  $('p-list').innerHTML = all.map(([id, i]) => `<li><div><b>${heldWord(i)}</b><span>${esc((i.t ? i.t + '، ' : '') + slash(i.day))}</span></div><button type="button" data-id="${esc(id)}" aria-label="شيل: ${esc(heldWord(i) + ' ' + i.t)}">شيله</button></li>`).join('');
+  $('p-undo').hidden = !gone;
+  if (gone) $('p-gone').textContent = 'انشال: ' + heldWord(gone.i) + '.';
+  $('p-note').textContent = all.length || gone ? '' : 'ما في معلّقات.';
+  totals();
+};
+const form = open => {
+  $('p-form').hidden = !open; $('p-add').hidden = open;
+  $('p-err').textContent = ''; $('p-a').value = ''; $('p-t').value = '';
+  (open ? $('p-a') : $('p-add')).focus();
+};
+$('p-add').addEventListener('click', () => form(true));
+$('p-no').addEventListener('click', () => form(false));
+$('p-a').addEventListener('input', () => { $('p-err').textContent = ''; });
+$('p-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = money($('p-a').value), pick = n => $('p-form').querySelector(`[name=${n}]:checked`).value;
+  if (!(a > 0)) { $('p-err').textContent = 'اكتب المبلغ.'; $('p-a').focus(); return; }
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  P.items[id] = { c: pick('p-c'), d: pick('p-d'), a: cents(a), t: $('p-t').value.trim(), day: today() };
+  gone = null;
+  keepP(); form(false); pending();
+});
+$('p-list').addEventListener('click', e => {
+  const id = e.target.closest('button')?.dataset.id;
+  if (!id || !P.items[id]) return;
+  gone = { id, i: P.items[id] };
+  delete P.items[id];
+  keepP(); pending(); $('p-back').focus();
+});
+$('p-back').addEventListener('click', () => {
+  if (!gone) return;
+  P.items[gone.id] = gone.i; gone = null;
+  keepP(); pending(); $('p-add').focus();
+});
+// ---------- شاشة التقرير ----------
+const text = () => {
+  const L = '\u200E', out = [TITLE, longDate(S.date)];
+  for (const c of CUR) {
+    out.push('', NAME[c] + ': ' + fmt(sum(c)));
+    if (S.opt.detail) for (const v of notes(c)) if (S.n[c][v] > 0) out.push(L + v + ' × ' + fmt(S.n[c][v]) + ' = ' + fmt(v * S.n[c][v]));
+    if (held(c).length) out.push('كاش: ' + fmt(cash(c)), 'معلّقات: ' + signed(extra(c)));
+    if (S.opt.gap && gap(c) !== null) out.push(gapWord(gap(c)));
+  }
+  if (S.opt.pend && held().length) out.push('', 'معلّقات:', ...held().map(([, i]) => heldWord(i) + (i.t ? ' (' + i.t + ')' : '')));
+  return out.join('\n');
+};
+const slip = () => {
+  $('r-title').textContent = TITLE;
+  $('r-date').textContent = longDate(S.date);
+  $('optDetail').checked = S.opt.detail;
+  $('optGap').checked = S.opt.gap;
+  for (const c of CUR) {
+    $(c + '-name').textContent = NAME[c];
+    fit($(c + '-big'), fmt(sum(c)), 30);
+    const used = S.opt.detail ? notes(c).filter(v => S.n[c][v] > 0) : [];
+    const lines = used.map(v => [v + ' × ' + fmt(S.n[c][v]), fmt(v * S.n[c][v])]).concat(held(c).length ? [['كاش', fmt(cash(c))], ['معلّقات', signed(extra(c))]] : []);
+    $(c + '-list').hidden = !lines.length;
+    $(c + '-list').innerHTML = lines.map(l => `<li dir="ltr"><span>${l[0]}</span><span>${l[1]}</span></li>`).join('');
+    const g = S.opt.gap ? gap(c) : null;
+    $(c + '-gap').textContent = g === null ? '' : gapWord(g);
+    $(c + '-gap').className = g ? 'bad' : 'good';
+  }
+  $('optPend').checked = !!S.opt.pend;
+  $('optPendBox').hidden = !held().length;
+  $('held').hidden = !S.opt.pend || !held().length;
+  $('heldList').innerHTML = held().map(([, i]) => `<li>${esc(heldWord(i) + (i.t ? ': ' + i.t : ''))}</li>`).join('');
+  $('say').textContent = '';
+  $('plain').hidden = true;
+  picture();
+};
+
+// ---------- التقرير صورة ----------
+let shot = null;
+const FONT = '"IBM Plex Sans Arabic", system-ui, sans-serif';
+async function picture() {
+  shot = null;
+  try { await Promise.all([400, 700].map(w => document.fonts.load(w + ' 40px ' + FONT, 'رصيد 100'))); } catch {}
+  const W = 1080, M = 64, G = 56, half = (W - 2 * M - G) / 2;
+  const list = c => (S.opt.detail ? notes(c).filter(v => S.n[c][v] > 0).map(v => [v + ' × ' + fmt(S.n[c][v]), fmt(v * S.n[c][v])]) : []).concat(held(c).length ? [['كاش', fmt(cash(c))], ['معلّقات', signed(extra(c))]] : []);
+  const most = Math.max(...CUR.map(c => list(c).length)), anyGap = S.opt.gap && CUR.some(c => gap(c) !== null), names = S.opt.pend ? held() : [];
+  const body = 300 + 70 + 200 + (most ? 40 + most * 64 : 0) + (anyGap ? 90 : 0), H = body + (names.length ? 130 + names.length * 62 : 0) + 40;
+  const k = document.createElement('canvas'), x = k.getContext('2d');
+  k.width = W; k.height = H;
+  const put = (s, px, py, size, bold, color, side = 'right', dir = 'rtl') => { x.font = (bold ? 700 : 400) + ' ' + size + 'px ' + FONT; x.fillStyle = color; x.textAlign = side; x.direction = dir; x.fillText(s, px, py); };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ffd84a'; x.fillRect(0, 0, W, 300);
+  x.fillStyle = '#dde1e6'; x.fillRect(W / 2 - 1, 340, 3, body - 340);
+  put(TITLE, W - M, 140, 84, true, '#101418');
+  put(longDate(S.date), W - M, 226, 54, false, '#101418');
+  CUR.forEach((c, i) => {
+    const right = W - M - i * (half + G), left = right - half, total = fmt(sum(c));
+    put(NAME[c], right, 390, 50, false, '#101418');
+    let size = 104; x.font = '700 ' + size + 'px ' + FONT;
+    size = Math.min(size, size * half / Math.max(half, x.measureText(total).width));
+    put(total, right, 500, size, true, '#101418', 'right', 'ltr');
+    let y = 570;
+    if (most) { x.fillStyle = '#dde1e6'; x.fillRect(left, y - 24, half, 3); y += 40; }
+    for (const l of list(c)) {
+      put(l[0], left, y, 40, false, '#59616b', 'left', 'ltr');
+      put(l[1], right, y, 40, false, '#101418', 'right', 'ltr');
+      y += 64;
+    }
+    const g = S.opt.gap ? gap(c) : null;
+    if (g !== null) put(gapWord(g), right, 570 + (most ? 40 + most * 64 : 0) + 30, 46, true, g ? '#b3261e' : '#17663a');
+  });
+  if (names.length) {
+    x.fillStyle = '#dde1e6'; x.fillRect(M, body + 16, W - 2 * M, 3);
+    put('معلّقات', W - M, body + 88, 46, true, '#101418');
+    names.forEach(([, i], n) => {
+      let line = heldWord(i) + (i.t ? ': ' + i.t : '');
+      x.font = '400 40px ' + FONT;
+      while (x.measureText(line).width > W - 2 * M && line.length > 10) line = line.replace(/…$/, '').slice(0, -1) + '…';
+      put(line, W - M, body + 154 + n * 62, 40, false, '#101418');
+    });
+  }
+  k.toBlob(b => { shot = b; }, 'image/png');
+}
+
+const page = r => { gone = null; $('p-undo').hidden = true; $('report').classList.remove('clean'); $('count').hidden = r; $('report').hidden = !r; scrollTo(0, 0); };
+$('open').addEventListener('click', () => { slip(); page(true); history.pushState({ r: 1 }, ''); });
+$('back').addEventListener('click', () => { if (history.state?.r) history.back(); else page(false); });
+// شاشة نضيفة: الأزرار بتختفي، وأي كبسة بترجّعها
+$('clean').addEventListener('click', e => { e.stopPropagation(); $('report').classList.add('clean'); scrollTo(0, 0); });
+document.addEventListener('click', () => $('report').classList.remove('clean'));
+document.addEventListener('keydown', () => $('report').classList.remove('clean'));
+$('optDetail').addEventListener('change', e => { S.opt.detail = e.target.checked; keep(); slip(); });
+$('optPend').addEventListener('change', e => { S.opt.pend = e.target.checked; keep(); slip(); });
+$('optGap').addEventListener('change', e => {
+  S.opt.gap = e.target.checked; keep(); slip();
+  if (S.opt.gap && CUR.every(c => gap(c) === null)) $('say').textContent = 'اكتب رصيد وكيد بالجرد أول.';
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(text()); $('say').textContent = 'انتسخ. الصقه بالمجموعة.'; }
+  catch { $('plain').hidden = false; $('plain').value = text(); $('plain').select(); $('say').textContent = 'انسخ النص من هون.'; }
+});
+
+// ---------- إرسال التقرير صورة ----------
+$('send').addEventListener('click', async () => {
+  if (!shot) { $('say').textContent = 'لحظة، وجرّب مرة تانية.'; return; }
+  const file = new File([shot], 'رصيد ' + S.date + '.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e?.name !== 'AbortError') $('say').textContent = 'ما زبط الإرسال. خد سكرين.'; }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $('say').textContent = 'انحفظت الصورة.';
+});
+
+// ---------- تشغيل ----------
+if (S.date < today() && CUR.every(c => cash(c) === 0)) S.date = today();
+rows();
+pending();
+
+// ---------- برنامج على الجوال: بيشتغل بلا نت ----------
+let ask = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('put').hidden = false; });
+addEventListener('appinstalled', () => { ask = null; $('put').hidden = true; });
+$('putBtn').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('put').hidden = true; });
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+navigator.storage?.persist?.().catch(() => {});
+
+// زر الرجوع بالجوال: من التقرير بيرجع للجرد، مو لبرّا
+addEventListener('popstate', () => { if (!$('report').hidden) page(false); });
+addEventListener('visibilitychange', () => { if (!document.hidden && $('report').hidden) totals(); });
+}
+</script>
+</body>
+</html>
