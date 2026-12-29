@@ -1,8 +1,8 @@
 // بيحفظ نسخة من الصفحة على الجوال، فبتفتح بلا نت.
 // كل ما تغيّر شي بالصفحة، زيد الرقم.
-const V = 'sandoq-1';
+const V = 'sandoq-2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/192.png', 'icons/512.png', 'icons/mask.png',
-  'fonts/ar-400.woff2', 'fonts/ar-700.woff2', 'fonts/la-400.woff2', 'fonts/la-700.woff2'];
+  'fonts/cairo-arabic.woff2', 'fonts/cairo-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
