@@ -23,6 +23,7 @@
   --held:#a86200;--heldf:#a86200;--held2:#fff4e0;--held3:#ffb938;    /* لون المعلّقات */
   --ok:#0f7a55;--ok2:#e0f5ec;--bad:#b93a30;--bad2:#fdeae7;--over:#a86200;--over2:#fff1d9;
   --ib:#fff7e8;--ie:#f3d9a8;--db:#eaf8f1;--de:#b5e2cd;
+  --safe:#4c5872;--safee:#8b99a8;                                    /* خانة الخزنة */
 }
 :root{color-scheme:light}
 :root[data-theme=dark]{                                               /* ===== الثيم الداكن ===== */
@@ -36,6 +37,7 @@
   --held:#ffc45c;--heldf:#a86200;--held2:#3a2f1c;--held3:#ffb938;
   --ok:#74e0b5;--ok2:#17392d;--bad:#ff9c92;--bad2:#4a2325;--over:#ffc45c;--over2:#43341a;
   --ib:#2d271c;--ie:#665126;--db:#19322a;--de:#2f6a54;
+  --safe:#5a6985;--safee:#6b7690;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -59,6 +61,7 @@ try { const u = JSON.parse(localStorage.getItem('sandoq.ui')) || {}, h = documen
 <symbol id="i-note" viewBox="0 0 24 24"><rect x="2.500" y="6" width="19" height="12" rx="2.500"/><circle cx="12" cy="12" r="2.600"/><path d="M6 12h.01M18 12h.01"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5.300l3.300 2"/></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 8V6a1.500 1.500 0 0 0-1.500-1.500H5A2 2 0 0 0 5 8.500h14.500A1.500 1.500 0 0 1 21 10v8a1.500 1.500 0 0 1-1.500 1.500H5a2 2 0 0 1-2-2V6.500"/><path d="M21 12.500h-4a1.700 1.700 0 0 0 0 3.500h4"/></symbol>
+<symbol id="i-safe" viewBox="0 0 24 24"><rect x="3.500" y="4" width="17" height="14.500" rx="2.500"/><circle cx="12" cy="11.200" r="3"/><path d="M12 6.900v1.300M12 14.200v1.300M7.700 11.200H9M15 11.200h1.300M6.800 18.500v2M17.200 18.500v2"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.800l4.600 4.500L19.300 7.300"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.800 19.500h18.400zM12 10v4.500M12 17.200h.01"/></symbol>
@@ -145,13 +148,23 @@ try { const u = JSON.parse(localStorage.getItem('sandoq.ui')) || {}, h = documen
 .book input::placeholder{color:var(--zero)}
 .verdict{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:10px;border-radius:12px;font-size:17px;font-weight:800;background:var(--mute);color:var(--mutet)}
 .verdict.ok{background:#0f7a55;color:#fff}.verdict.bad{background:#b93a30;color:#fff}.verdict.over{background:#a86200;color:#fff}
-.row{display:grid;grid-template-columns:clamp(50px,15vw,62px) 44px minmax(62px,1fr) 44px minmax(64px,auto);align-items:center;gap:6px;min-height:62px;border-bottom:1px solid var(--line)}
-.bill{position:relative;display:grid;place-items:center;height:36px;border-radius:7px;background:var(--n);color:#fff;font-size:16px;font-weight:800;box-shadow:inset 0 0 0 3px var(--n),inset 0 0 0 4px #ffffff80}
-.row button{height:44px;border-radius:12px;background:var(--c2);color:var(--c);display:grid;place-items:center;font-size:24px;line-height:1;font-weight:600}
-.row input{width:100%;height:44px;padding:0 4px;border:1px solid var(--edge);border-radius:12px;background:var(--field);text-align:center;font-size:19px;font-weight:700}
-.row input:focus{border-color:var(--c)}
-.row span:last-child{justify-self:end;font-weight:700;color:var(--zero);white-space:nowrap}
-.row.on span:last-child{color:var(--ink)}
+.row{display:grid;grid-template-columns:clamp(52px,15vw,64px) minmax(0,1.9fr) minmax(0,1fr);align-items:center;gap:8px;min-height:64px;border-bottom:1px solid var(--line)}
+.row.head{min-height:34px;margin-top:4px;font-size:14px;font-weight:700;color:var(--soft);text-align:center}
+.row.head span{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.row.head svg{width:17px;height:17px}
+.note{display:grid;gap:1px}
+.bill{display:grid;place-items:center;height:32px;border-radius:7px;background:var(--n);color:#fff;font-size:16px;line-height:1;font-weight:800;box-shadow:inset 0 0 0 3px var(--n),inset 0 0 0 4px #ffffff80}
+.sum{height:18px;line-height:18px;text-align:center;font-weight:700;color:var(--zero);white-space:nowrap}
+.sum.on{color:var(--ink)}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;border:1px solid var(--edge);border-radius:12px;background:var(--field)}
+.step:focus-within{border-color:var(--c)}
+.step button{display:grid;place-items:center;height:44px;background:var(--c2);color:var(--c);font-size:24px;line-height:1;font-weight:600;border-start-start-radius:11px;border-end-start-radius:11px}
+.step button:last-child{border-radius:0;border-start-end-radius:11px;border-end-end-radius:11px}
+.row input{width:100%;height:44px;padding:0 3px;border:0;background:none;text-align:center;font-size:19px;font-weight:700}
+.row .safe{height:46px;border:1.500px solid var(--safee);border-radius:12px;background:var(--field)}
+.row .safe:not(:placeholder-shown){background:var(--safe);border-color:var(--safe);color:#fff}
+.row .safe:focus{border-color:var(--c)}
+.row input::placeholder{color:var(--zero)}
 .total{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;font-weight:700;color:var(--soft)}
 .total b{color:var(--ink)}
 .total.mine{margin-top:8px;padding:0 14px;min-height:56px;border-radius:14px;background:var(--cf);color:#fff;font-size:17px}
@@ -278,11 +291,11 @@ const WORDS = {
     app: 'Cash Count', sheet: 'Match sheet', usd: 'Dollar', syp: 'Syrian', held: 'Pending', full: { usd: 'Dollar', syp: 'Syrian pound' },
     unit: { usd: ['dollar', 'dollars'], syp: ['pound', 'pounds'] },
     mine: 'My balance', mineShort: 'Mine', book: 'Wakeed', bookBal: 'Wakeed balance', ofHeld: 'Pending',
-    bookUsd: 'Wakeed balance, dollars', bookSyp: 'Wakeed balance, pounds', myCash: 'My cash', cash: 'Cash',
+    bookUsd: 'Wakeed balance, dollars', bookSyp: 'Wakeed balance, pounds', myCash: 'My cash', box: 'Box', safe: 'Safe',
     ok: 'Matched', no: 'Not matched', short: n => 'Short ' + n, over: n => 'Over ' + n,
     wait: 'Waiting', noBook: 'Enter the Wakeed balance', noCash: 'Now count your cash', nums: 'Numbers only', wrong: 'Check it',
     changeNotes: 'Change the notes', noteUsed: 'This note has a count. Set it to 0 first.',
-    plus: v => 'One more ' + v, minus: v => 'One less ' + v, many: v => 'How many ' + v,
+    plus: v => 'One more ' + v, minus: v => 'One less ' + v, many: v => 'How many ' + v, manySafe: v => 'How many ' + v + ' in the safe',
     add: 'Add pending', outBox: 'Out of the box', inBox: 'Into the box', amount: 'Amount', note: 'Note', who: 'Who or why',
     needAmount: 'Enter the amount.', save: 'Save', cancel: 'Cancel', undo: 'Undo',
     still: 'Still pending', returned: 'Returned', out: 'Out', in: 'In', rest: x => x + ' left', howMuch: 'How much came back?', confirm: 'Confirm', came: 'Returned',
@@ -299,11 +312,11 @@ const WORDS = {
     app: 'جرد الصندوق', sheet: 'ورقة المطابقة', usd: 'دولار', syp: 'سوري', held: 'معلّقات', full: { usd: 'دولار', syp: 'سوري' },
     unit: { usd: ['دولار', 'دولار'], syp: ['سوري', 'سوري'] },
     mine: 'رصيدي', mineShort: 'رصيدي', book: 'وكيد', bookBal: 'رصيد وكيد', ofHeld: 'منه معلّق',
-    bookUsd: 'رصيد وكيد بالدولار', bookSyp: 'رصيد وكيد بالسوري', myCash: 'مصاريي', cash: 'كاش',
+    bookUsd: 'رصيد وكيد بالدولار', bookSyp: 'رصيد وكيد بالسوري', myCash: 'مصاريي', box: 'الصندوق', safe: 'الخزنة',
     ok: 'مطابق', no: 'غير مطابق', short: n => 'ناقص ' + n, over: n => 'زايد ' + n,
     wait: 'لسا', noBook: 'رصيد وكيد ما انكتب', noCash: 'لسا ما عدّيت مصاريك', nums: 'اكتب رقم بس', wrong: 'رقم غلط',
     changeNotes: 'غيّر الفئات', noteUsed: 'فيها أوراق معدودة. صفّرها أول.',
-    plus: v => 'زيد ورقة ' + v, minus: v => 'نقّص ورقة ' + v, many: v => 'عدد أوراق ' + v,
+    plus: v => 'زيد ورقة ' + v, minus: v => 'نقّص ورقة ' + v, many: v => 'عدد أوراق ' + v, manySafe: v => 'عدد أوراق ' + v + ' بالخزنة',
     add: 'ضيف معلّق', outBox: 'طلع من الصندوق', inBox: 'دخل عالصندوق', amount: 'المبلغ', note: 'ملاحظة', who: 'لمين أو ليش',
     needAmount: 'اكتب المبلغ.', save: 'احفظ', cancel: 'إلغاء', undo: 'تراجع',
     still: 'لسا معلّقة', returned: 'رجعت', out: 'طلع', in: 'دخل', rest: x => 'باقي ' + x, howMuch: 'قديش رجع؟', confirm: 'تأكيد', came: 'رجع',
@@ -324,7 +337,7 @@ const START = { usd: [100, 50, 20, 10, 5, 1],        // الفئات اللي ب
 const PAINT = ['#373a4d', '#0070b0', '#6a4fa3', '#0b7a6e', '#a86200', '#b8433d', '#4a7a1e', '#8a4b7d', '#617181'];  // ألوان الأوراق
 // ===== وهون بيخلص اللي بتغيّره =====
 
-const KEY = 'sandoq.v1', PKEY = 'sandoq.pend.v1', UKEY = 'sandoq.ui', CUR = ['usd', 'syp'], TABS = ['usd', 'syp', 'held'];
+const KEY = 'sandoq.v1', PKEY = 'sandoq.pend.v1', VKEY = 'sandoq.safe.v1', UKEY = 'sandoq.ui', CUR = ['usd', 'syp'], TABS = ['usd', 'syp', 'held'];
 const $ = id => document.getElementById(id), root = document.documentElement;
 const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
 const icon = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -373,6 +386,11 @@ const first = load(KEY);
 let S = good(first) ? first : blank(), before = null;
 const keep = () => store(KEY, S);
 
+// ---------- الخزنة: الرزم اللي نزلت. بتنحسب دايماً، و«جرد جديد» ما بيلمسها ----------
+const safe = { usd: {}, syp: {} }, stored = load(VKEY);
+for (const c of CUR) for (const v of ALL[c]) { const n = count(stored?.[c]?.[v]); if (n) safe[c][v] = n; }
+const keepSafe = () => store(VKEY, safe);
+
 // ---------- المعلّقات: سجل. اللي بيرجع بيتغيّر لونه وبيضل مكتوب ----------
 const P = { items: {} };
 const tidy = i => i && CUR.includes(i.c) && (i.d === 'in' || i.d === 'out') && i.a > 0 && isDay(i.day)
@@ -386,8 +404,12 @@ const when = i => i.at ? stamp(i.at) : slash(i.day);
 const move = i => t(i.d) + ' ' + worth(i.a, i.c);                                                       // Out 50 dollars / طلع 50 دولار
 
 // ---------- الحساب ----------
-const notes = c => ALL[c].filter(v => S.show[c].includes(v) || S.n[c][v] > 0);
-const cash = c => ALL[c].reduce((x, v) => x + v * (S.n[c][v] || 0), 0);                                 // المصاري اللي عدّيتها
+const notes = c => ALL[c].filter(v => S.show[c].includes(v) || S.n[c][v] > 0 || safe[c][v] > 0);
+const sum = (c, from) => ALL[c].reduce((x, v) => x + v * (from[v] || 0), 0);
+const inBox = c => sum(c, S.n[c]);                                                                      // اللي عدّيته بالصندوق
+const inSafe = c => sum(c, safe[c]);                                                                    // اللي نازل على الخزنة
+const cash = c => inBox(c) + inSafe(c);                                                                 // كل المصاري
+const began = c => Object.keys(S.n[c]).length > 0;                                                      // بلّش يعدّ الصندوق؟
 const heldSum = (c, d) => cents(open(c).filter(e => e[1].d === d).reduce((x, e) => x + left(e[1]), 0)); // مجموع المعلّق: اللي طلع لحال، واللي دخل لحال
 const extra = c => cents(heldSum(c, 'out') - heldSum(c, 'in'));                                         // اللي طلع بينزاد، واللي دخل بينقص
 const mine = c => cents(cash(c) + extra(c));                                                            // رصيدي: المصاري مع المعلّقات
@@ -395,9 +417,9 @@ const book = c => money(S.p[c]);                                                
 const verdict = c => {                                                                                  // [اللون، الجملة الطويلة، الكلمة القصيرة]
   const p = book(c);
   if (p === null) return latin(S.p[c]) ? ['bad', t('nums'), t('wrong')] : ['', t('noBook'), t('wait')];
-  if (p !== 0 && cash(c) === 0 && extra(c) === 0) return ['', t('noCash'), t('wait')];
   const g = cents(mine(c) - p), a = Math.abs(g);
   if (g === 0) return ['ok', t('ok'), t('ok')];
+  if (!began(c)) return ['', t('noCash'), t('wait')];
   return g < 0 ? ['bad', t('short', worth(a, c)), t('short', fmt(a))] : ['over', t('over', worth(a, c)), t('over', fmt(a))];
 };
 const fit = (e, text, max, room) => { e.textContent = text; e.style.fontSize = Math.min(max, max * room / Math.max(room, text.length)) + 'px'; };
@@ -410,20 +432,20 @@ const fitLine = (e, text, max) => {                                             
 // ---------- القسم الثابت والنتائج ----------
 const totals = () => {
   for (const c of CUR) {
-    const [k, long, short] = verdict(c), x = extra(c), has = open(c).length > 0;
+    const [k, long, short] = verdict(c), x = extra(c), has = open(c).length > 0, low = inSafe(c), line = (name, value) => `<div class="total"><span>${t(name)}</span><b dir="ltr">${value}</b></div>`;
     fitLine($(c + '-mine'), fmt(mine(c)), 21);
     fitLine($(c + '-his'), book(c) === null ? '?' : fmt(book(c)), 21);
     $(c + '-has').hidden = !has; $(c + '-part').textContent = signed(x);
     $(c + '-pill').className = 'pill ' + k; $(c + '-pill').textContent = short;
     $(c + '-verdict').className = 'verdict ' + k;
     $(c + '-verdict').innerHTML = (k ? icon(k === 'ok' ? 'check' : 'warn') : '') + esc(long);
-    for (const v of notes(c)) { const n = S.n[c][v] || 0, e = $(c + '-t' + v); if (e) { fit(e, fmt(n * v), 16, 8); e.parentElement.classList.toggle('on', n > 0); } }
-    $(c + '-totals').innerHTML = (has ? `<div class="total"><span>${t('cash')}</span><b dir="ltr">${fmt(cash(c))}</b></div><div class="total"><span>${t('held')}</span><b dir="ltr">${signed(x)}</b></div>` : '')
+    for (const v of notes(c)) { const n = (S.n[c][v] || 0) + (safe[c][v] || 0), e = $(c + '-t' + v); if (e) { fit(e, fmt(n * v), 13, 7); e.classList.toggle('on', n > 0); } }
+    $(c + '-totals').innerHTML = (has || low ? line('box', fmt(inBox(c))) : '') + (low ? line('safe', fmt(low)) : '') + (has ? line('held', signed(x)) : '')
       + `<div class="total mine"><span>${t('mine')}</span><b dir="ltr">${fmt(mine(c))}</b></div>`;
   }
   const n = open().length;
   $('heldCount').hidden = !n; $('heldCount').textContent = n;
-  const stale = S.date < today() && CUR.some(c => cash(c) > 0);
+  const stale = S.date < today() && CUR.some(c => inBox(c) > 0);
   if (before) { $('oldText').textContent = t('started'); $('oldBtn').textContent = t('old'); }
   else if (stale) { $('oldText').textContent = t('from', longDate(S.date)); $('oldBtn').textContent = t('startToday'); }
   $('old').hidden = !before && !stale;
@@ -434,7 +456,9 @@ addEventListener('resize', () => totals());
 const rows = () => {
   for (const c of CUR) {
     const named = v => esc(v + ' ' + t('unit')[c][1]);
-    $(c + '-rows').innerHTML = notes(c).map(v => `<div class="row"><span class="bill" dir="ltr" style="--n:${PAINT[ALL[c].indexOf(v) % PAINT.length]}">${v}</span><button type="button" data-c="${c}" data-v="${v}" data-d="1" aria-label="${t('plus', named(v))}">+</button><input id="${c}-${v}" data-c="${c}" data-v="${v}" inputmode="numeric" enterkeyhint="next" autocomplete="off" dir="ltr" placeholder="0" aria-label="${t('many', named(v))}" value="${S.n[c][v] || ''}"><button type="button" data-c="${c}" data-v="${v}" data-d="-1" aria-label="${t('minus', named(v))}">−</button><span id="${c}-t${v}" dir="ltr"></span></div>`).join('');
+    $(c + '-rows').innerHTML = `<div class="row head"><span></span><span>${t('box')}</span><span>${icon('safe')}${t('safe')}</span></div>` + notes(c).map(v => `<div class="row"><div class="note"><span class="bill" dir="ltr" style="--n:${PAINT[ALL[c].indexOf(v) % PAINT.length]}">${v}</span><span class="sum" id="${c}-t${v}" dir="ltr"></span></div>`
+      + `<div class="step"><button type="button" data-c="${c}" data-v="${v}" data-d="1" aria-label="${t('plus', named(v))}">+</button><input id="${c}-${v}" data-c="${c}" data-v="${v}" inputmode="numeric" enterkeyhint="next" autocomplete="off" dir="ltr" placeholder="0" aria-label="${t('many', named(v))}" value="${S.n[c][v] || ''}"><button type="button" data-c="${c}" data-v="${v}" data-d="-1" aria-label="${t('minus', named(v))}">−</button></div>`
+      + `<input class="safe" id="${c}-s${v}" data-s="${c}" data-v="${v}" inputmode="numeric" enterkeyhint="next" autocomplete="off" dir="ltr" placeholder="0" aria-label="${t('manySafe', named(v))}" value="${safe[c][v] || ''}"></div>`).join('');
     $(c + '-chips').innerHTML = ALL[c].map(v => `<label><input type="checkbox" id="${c}-c${v}" data-chip="${c}" data-v="${v}"${notes(c).includes(v) ? ' checked' : ''}><span dir="ltr">${v}</span></label>`).join('');
     $(c + '-book').value = S.p[c]; $(c + '-msg').textContent = '';
   }
@@ -445,8 +469,9 @@ const rows = () => {
 const changed = () => { before = null; keep(); totals(); };
 const main = $('main');
 main.addEventListener('input', e => {
-  const f = e.target, { c, v, book: b } = f.dataset;
-  if (c) { S.n[c][v] = count(f.value); changed(); }
+  const f = e.target, { c, s, v, book: b } = f.dataset;
+  if (s) { safe[s][v] = count(f.value); keepSafe(); totals(); }
+  else if (c) { S.n[c][v] = count(f.value); changed(); }
   else if (b) { S.p[b] = f.value; changed(); }
 });
 main.addEventListener('click', e => {
@@ -457,16 +482,18 @@ main.addEventListener('click', e => {
   $(c + '-' + v).value = S.n[c][v] || '';
   changed();
 });
-main.addEventListener('focusin', e => { if (e.target.matches('input[data-c],input[data-book]')) e.target.select(); });
+main.addEventListener('focusin', e => { if (e.target.matches('input[data-c],input[data-s],input[data-book]')) e.target.select(); });
 main.addEventListener('focusout', e => {
-  const { c, v, book: b } = e.target.dataset;
-  if (c && e.target.matches('input')) e.target.value = S.n[c][v] || '';
+  const { c, s, v, book: b } = e.target.dataset;
+  if (s) e.target.value = safe[s][v] || '';
+  else if (c && e.target.matches('input')) e.target.value = S.n[c][v] || '';
   else if (b && book(b) !== null) { S.p[b] = e.target.value = fmt(book(b)); keep(); }
 });
 main.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !e.target.matches('input[data-c],input[data-book]')) return;
+  const down = ['input[data-c],input[data-book]', 'input[data-s]'].find(q => e.target.matches(q));      // كل عمود لحاله: الصندوق، أو الخزنة
+  if (e.key !== 'Enter' || !down) return;
   e.preventDefault();
-  const all = [...e.target.closest('.page').querySelectorAll('input[data-c],input[data-book]')], next = all[all.indexOf(e.target) + 1];
+  const all = [...e.target.closest('.page').querySelectorAll(down)], next = all[all.indexOf(e.target) + 1];
   next ? next.focus() : e.target.blur();
 });
 main.addEventListener('change', e => {
@@ -475,7 +502,7 @@ main.addEventListener('change', e => {
   if (!c) return;
   const n = Number(v);
   $(c + '-msg').textContent = '';
-  if (!e.target.checked && S.n[c][n] > 0) { e.target.checked = true; $(c + '-msg').textContent = t('noteUsed'); return; }
+  if (!e.target.checked && (S.n[c][n] > 0 || safe[c][n] > 0)) { e.target.checked = true; $(c + '-msg').textContent = t('noteUsed'); return; }
   S.show[c] = e.target.checked ? [...S.show[c], n] : S.show[c].filter(x => x !== n);
   changed(); rows(); $(c + '-c' + n).focus();
 });
@@ -551,7 +578,7 @@ $('h-list').addEventListener('submit', e => {
 $('h-back').addEventListener('click', () => { if (!gone) return; P.items[gone.id] = gone.was; gone = null; keepP(); log(); $('h-add').focus(); });
 
 // ---------- ورقة المطابقة ----------
-const used = () => { const u = CUR.filter(c => cash(c) > 0 || latin(S.p[c]) || open(c).length); return u.length ? u : CUR; };
+const used = () => { const u = CUR.filter(c => inBox(c) > 0 || latin(S.p[c]) || open(c).length); return u.length ? u : CUR; };
 const state = c => book(c) === null ? '' : verdict(c)[0];
 const word = c => ({ ok: t('ok'), bad: t('no'), over: t('no') })[state(c)] || '';
 const lines = c => {                                     // سطور كل عملة بالورقة: [النوع، الاسم، القيمة]
@@ -638,7 +665,7 @@ $('send').addEventListener('click', async () => {
 });
 
 // ---------- تشغيل ----------
-if (S.date < today() && CUR.every(c => cash(c) === 0 && !latin(S.p[c]))) S.date = today();
+if (S.date < today() && CUR.every(c => inBox(c) === 0 && !latin(S.p[c]))) S.date = today();
 dress(); rows(); log(); go('usd');
 document.fonts?.ready.then(() => totals());
 addEventListener('visibilitychange', () => { if (!document.hidden) totals(); });
