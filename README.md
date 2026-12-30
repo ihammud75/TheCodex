@@ -1,16 +1,37 @@
 # TheCodex
-"A codex is where knowledge is preserved. This is mine — every line written, every mistake made, every concept learned. From the first tag to the last commit."
 
-My learning repository for web development.
+I work as a cashier and accountant, and I want to become a developer. I'm looking for an Ausbildung as Fachinformatiker für Anwendungsentwicklung, starting in 2027.
 
-## WellnessCenter — HTML practice project
+Here are two small apps that I needed myself, and my HTML practice. The ideas are mine, the code of the apps was written with the help of AI. Doing that part myself is what I want to learn.
 
-A three-page website for a fictional wellness center, written in plain HTML while I refreshed my HTML skills in 2026.
+## Cash Count
 
-- `about.html`: semantic sections, responsive images (`srcset`, `<picture>`), video with captions, audio and an embedded map
-- `booking.html`: a booking form with most HTML input types, fieldsets, a datalist, `<output>`, `<meter>` and `<progress>`
-- `schedule.html`: an accessible table with `scope`, `rowspan`, `colspan`, a caption and a footer
+At work I'm in charge of the cash. Every day I count it in dollars and Syrian pounds and compare it with our accounting app. I used to do this in Excel. Now I type in on my phone how many notes I have, and I see right away if it matches or how much is missing.
 
-The image, video and audio files are placeholders and are not included in this repository.
+Sometimes money goes in or out before it is in the accounting app. I put it on the pending list, so the count is still right and I don't forget it.
 
-CSS is the next skill I am refreshing.
+<p>
+  <img src="pictures/cash-count-1.png" width="32%" alt="The dollar page: number of notes, my total and the balance in the accounting app">
+  <img src="pictures/cash-count-2.png" width="32%" alt="The pending list">
+  <img src="pictures/cash-count-3.png" width="32%" alt="The match sheet with both currencies">
+</p>
+
+You can try it here: https://ihammud75.github.io/TheCodex/ (the numbers in the pictures are not real)
+
+## German book
+
+I started learning German from zero in December 2026, with a printed book. But a book can't talk. So now the same book is also an app: I tap a word and hear it, I say it myself, and when I don't understand why it's "der" and not "die", I can ask.
+
+<p>
+  <img src="pictures/german-book-1.png" width="32%" alt="The list of steps in the book">
+  <img src="pictures/german-book-2.png" width="32%" alt="The word Herr: how it sounds and why it is der">
+  <img src="pictures/german-book-3.png" width="32%" alt="Exercises">
+</p>
+
+You can try it here: https://ihammud75.github.io/deutsch/
+
+## WellnessCenter
+
+My HTML practice from 2026: a website with three pages for a wellness center that doesn't exist. One page has text, pictures, video and a map, one has a booking form, and one has a timetable. It's only HTML, CSS comes next.
+
+The pictures and videos are placeholders, so you won't see them.
